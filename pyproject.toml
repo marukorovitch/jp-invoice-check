@@ -1,7 +1,7 @@
 [project]
 name = "jp-invoice-check"
 version = "0.1.0"
-description = "MCP server: Japanese Corporate Number / T-number validation and Qualified Invoice System consumption-tax calculation."
+description = "MCP server bundle: Japanese invoice & tax checks (Corporate Number / T-number validation, Qualified Invoice System consumption-tax calculation, Zengin bank accounts, fiscal periods) plus Japanese business-day and national-holiday tools."
 requires-python = ">=3.10"
 dependencies = ["mcp>=1.2,<2"]
 

@@ -1,8 +1,9 @@
-# JP Invoice Check — MCP Server
+# JP Business Data — Japanese Invoice, Tax & Business-Day Tools for AI Assistants
 
-**Japanese invoice & company compliance checks for AI assistants.**
-For freelancers, SaaS products and accounting tools that invoice into Japan —
-and for Japanese SMBs that need the same checks inside their AI workflow.
+**Japanese invoice & company compliance checks — plus business-day and
+holiday tools — for AI assistants.** For freelancers, SaaS products and
+accounting/scheduling tools that work with Japan — and for Japanese SMBs
+that need the same checks inside their AI workflow.
 
 Japan's Qualified Invoice System (インボイス制度, since Oct 2023) made two
 things painful for software: (1) a buyer's registration number (T-number) must
@@ -11,7 +12,17 @@ must be calculated **once per tax-rate group**, rounded once — not per line.
 This server does both, plus the surrounding format checks, deterministically
 and offline. No API keys, no external calls.
 
-## Tools (6)
+It also answers the other question every Japan-facing workflow hits:
+"Is this a business day in Japan?" Golden Week and Silver Week hide
+substitute holidays (振替休日) and citizens' holidays (国民の休日) that
+generic weekday checks miss entirely. This server computes the full
+Japanese holiday calendar from the rules — fixed dates, Happy Mondays,
+equinoxes, substitute and citizens' holidays — deterministically and
+offline.
+
+## Tools (12)
+
+### Invoice & tax
 
 | Tool | What it does |
 |---|---|
@@ -22,11 +33,27 @@ and offline. No API keys, no external calls.
 | `validate_bank_account` | Zengin format check: 4-digit bank code, 3-digit branch code, ≤7-digit account number, 普通/当座 |
 | `fiscal_period` | Fiscal period for a company with a given closing month: start/end dates, 年度 label, month of period, quarter |
 
+### Business days & holidays
+
+| Tool | What it does |
+|---|---|
+| `is_business_day` | Is a date (YYYY-MM-DD) a business day in Japan? Returns weekday, holiday name (EN + JA) when it is one |
+| `list_holidays` | All national holidays for a year (2022-2099): dates, weekdays, EN + JA names, incl. 振替休日 and 国民の休日 |
+| `business_days_between` | Business-day count between two dates (inclusive): total / business / weekend / weekday-holiday breakdown + holidays in range |
+| `add_business_days` | Move forward/backward N business days from a date (start date not counted) |
+| `next_business_day` | First business day strictly after a date |
+| `previous_business_day` | First business day strictly before a date |
+
 Honest limits, stated in the tool outputs themselves: validation is
 format/check-digit only. Whether a Corporate Number is currently assigned, or
 a T-number registration is active vs. cancelled, must be confirmed on the NTA
 publication sites. Bank-account existence / holder-name matching cannot be
-verified by format checks.
+verified by format checks. Holiday rules are the current law (in force since
+the 2021 amendments), applied uniformly over the supported range 2022-2099;
+the one-off Olympic-year holiday shifts of 2020/2021 are not modelled, and
+equinox days use the standard approximation formulas (exact for 1980-2099).
+Company-specific holidays (年末年始 closures, お盆, founding days) are
+customs, not national holidays, and are out of scope.
 
 ## Why this server (catalogue gap)
 
@@ -35,7 +62,9 @@ servers cover addresses/postal codes/business days (Japan Business Data,
 $9/mo), kanji numerals & yen formatting (Japan Number MCP, free), holidays &
 era names (two free calendar servers), and Japanese stock data (JPStock).
 **None covers Corporate Numbers, T-numbers, or invoice-system tax
-calculation.** This server is complementary to all of them, not a clone.
+calculation**, and none offers a substitute/citizens'-holiday-aware
+business-day engine (counting and arithmetic, not just lookups). This
+server covers both gaps in one bundle, not a clone of any of them.
 
 ## Run locally
 
@@ -45,22 +74,25 @@ python server.py                  # stdio transport
 ```
 
 Test (scripted MCP client over stdio; launches the server, lists tools,
-calls all 6 tools — 12 calls including invalid-input cases):
+calls all 12 tools — 30 calls including invalid-input cases):
 
 ```bash
 python test_client.py
 ```
 
-Verified 2026-12-05: all 12 calls returned, no errors, arithmetic checked
-(e.g. mixed 10%/8% invoice ¥10,999@10% + ¥1,080@8% → tax ¥1,099 + ¥86,
-grand total ¥13,264; ¥1,100 incl. @10% → tax ¥100).
+Verified 2026-12-05 (invoice tools): all 12 calls returned, no errors,
+arithmetic checked (e.g. mixed 10%/8% invoice ¥10,999@10% + ¥1,080@8% →
+tax ¥1,099 + ¥86, grand total ¥13,264; ¥1,100 incl. @10% → tax ¥100).
+Verified 2026-12-06 (bundle): all 30 calls returned, 0 errors — see
+`NOTES.md` and `test-output.txt`.
 
 ## Pricing suggestion (MCPize)
 
-- **Free:** 20 calls/day — enough to evaluate, mirrors MCPize's own
-  developer-tool free-tier guidance.
-- **Pro: $9/mo** — full use. Matches the proven $9/mo price point of the
-  neighbouring Japan Business Data server.
+- **Free:** 20 calls/day — set in the dashboard as 600 calls/month (the
+  dashboard free-tier UI is monthly-only). Enough to evaluate every tool.
+- **Pro: $9/mo** — full use, and it now covers **all 12 tools** (invoice,
+  tax, business days and holidays) in the one subscription. Matches the
+  proven $9/mo price point of the neighbouring Japan Business Data server.
 
 Revenue math (creator keeps 80% on MCPize; payouts monthly via Stripe
 Connect once balance ≥ $50):

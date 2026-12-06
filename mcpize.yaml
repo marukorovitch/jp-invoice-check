@@ -1,0 +1,36 @@
+# mcpize.yaml - Deployment configuration for JP Invoice Check
+# Schema follows MCPize's publish guide (mcpize.com/developers/publish-mcp-server).
+version: 1
+
+name: jp-invoice-check
+
+description: |
+  Japanese invoice & company compliance checks for AI assistants.
+  Validate Corporate Numbers and T-numbers (Qualified Invoice Issuer
+  registration numbers), calculate consumption tax exactly the way Japan's
+  Qualified Invoice System requires, format-check Zengin bank accounts,
+  and resolve Japanese fiscal periods. Deterministic and offline —
+  no API keys, no external calls.
+
+# Runtime configuration (Python 3.11/3.12 supported on MCPize)
+runtime: python
+entry: server.py
+
+# Build configuration
+build:
+  install: pip install -r requirements.txt
+
+# Start command — this is a STDIO server; MCPize bridges it to HTTP.
+startCommand:
+  type: stdio
+  command: python server.py
+
+# For STDIO servers, use bridge mode (auto-wrapped with mcp-proxy)
+bridge:
+  mode: stdio
+
+# No publisher secrets and no per-subscriber credentials: the server is
+# fully offline and needs no API keys.
+
+# Note: Pricing is configured via the MCPize Dashboard or CLI
+# (mcpize publish --pricing "Free 20 req/day, Pro $9/mo"), not in this file.

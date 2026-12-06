@@ -1,0 +1,13 @@
+[project]
+name = "jp-invoice-check"
+version = "0.1.0"
+description = "MCP server: Japanese Corporate Number / T-number validation and Qualified Invoice System consumption-tax calculation."
+requires-python = ">=3.10"
+dependencies = ["mcp>=1.2,<2"]
+
+[project.scripts]
+jp-invoice-check = "server:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
